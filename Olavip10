@@ -1,0 +1,68 @@
+
+---
+
+*🧠 Objectif*
+- Utiliser GPT-5 via l’API d’OpenAI
+- Envoyer des équipes et un contexte de match
+- Recevoir une prédiction de score avec explication
+- Fournir une API REST (`/predict`) utilisable par ton interface ou une app mobile
+
+---
+
+*📄 Fichier `index.js` avec GPT-5*
+
+```js
+const express = require('express');
+const cors = require('cors');
+const { Configuration, OpenAIApi} = require('openai');
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+// 🔐 Remplace par ta propre clé API GPT-5
+const configuration = new Configuration({
+  apiKey: 'sk-proj-GtjMCgQk5LL6vHEp'OpenAIApinst openai = new OpenAIApi(configuration);
+
+app.use(cors());
+app.use(express.json());
+
+// 🧠 Fonction de prédiction via GPT-5
+async function predictWithGPT(teamA, teamB) {
+  const prompt = `
+Tu es un expert en paris sportifs et en analyse de matchs FIFA et 1xgames.
+Prédis le score exact du match suivant: ${teamA} vs ${teamB}.
+Donne une estimation réaliste, le score final, et une brève justification basée sur les performances récentes.
+`;
+
+  const response = await openai.createChatCompletion({
+    model: 'gpt-5',
+    messages: [{ role: 'user', content: prompt}],
+    temperature: 0.7,
+    max_tokens: 500,
+});
+
+  return response.data.choices[0].message.content;
+}
+
+// 📡 Route API
+app.post('/predict', async (req, res) => {
+  const { teamA, teamB} = req.body;
+
+  if (!teamA ||!teamB) {
+    return res.status(400).json({ error: 'Veuillez fournir les deux équipes.'});
+}
+
+  try {
+    const prediction = await predictWithGPT(teamA, teamB);
+    res.json({ prediction});
+} catch (error) {
+    console.error('Erreur GPT-5:', error.message);
+    res.status(500).json({ error: 'Erreur lors de la génération de la prédiction.'});
+}
+});
+
+// 🚀 Lancement du serveur
+app.listen(PORT, () => {
+  console.log(`Serveur lancé sur le port ${PORT}`);
+});
+``
