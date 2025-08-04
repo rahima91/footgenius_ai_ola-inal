@@ -21,7 +21,7 @@ const PORT = process.env.PORT || 3000;
 
 // 🔐 Remplace par ta propre clé API GPT-5
 const configuration = new Configuration({
-  apiKey: 'sk-proj-GtjMCgQk5LL6vHEp'OpenAIApinst openai = new OpenAIApi(configuration);
+  apiKey:'OpenAIApinst openai = new OpenAIApi(configuration);
 
 app.use(cors());
 app.use(express.json());
